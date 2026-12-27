@@ -4,12 +4,20 @@ Backend service for **Tomato Live**, built for the AccioJob India AI Open Round 
 
 ## Current Status
 
-- **Phase 1 (Complete):** Node.js + TypeScript (strict mode) + Express.js, `dotenv`, `GET /health`, centralized error handling, Jest + Supertest.
-- **Phase 2 (Database Foundation):** Prisma ORM schema for PostgreSQL + PostGIS, initial SQL migration with PostGIS extension and GIST spatial index, lazy Prisma & Redis connection modules.
+All backend modules are implemented in TypeScript (strict mode) and verified against automated unit and mocked-integration tests (**14 test suites, 86 tests passed**):
 
-> **Note:** PostgreSQL/PostGIS and Redis are not yet connected to a live instance in this environment. API endpoints, authentication, dispatch, payments, BullMQ, and Socket.IO are **not** implemented yet.
+- **Authentication & RBAC:** Registration, login, `GET /api/auth/me`, bcrypt hashing, JWT auth middleware, `requireRole`, public `ADMIN` signup blocked.
+- **Order Management & Idempotency:** Strict state machine (`PLACED → ACCEPTED → READY → PICKED_UP → DELIVERED`, controlled `CANCELLED`), `Idempotency-Key` uniqueness, optimistic conditional updates, pagination, and status filtering.
+- **Rider Location Tracking:** PostgreSQL + PostGIS (`geography(Point, 4326)` + `GiST` index) and Redis GEO (`60s` metadata TTL, automatic PostGIS fallback, `60s` offline detection monitor).
+- **Asynchronous Dispatch Engine:** BullMQ `order-dispatch` queue, transactional `outbox_events` table, partial unique indexes, `SELECT ... FOR UPDATE`, atomic capacity checks/updates, 30-second delayed offer timeouts, and late-acceptance rejection (`409`).
+- **Real-Time Tracking & ETA:** JWT-authenticated Socket.IO server with authorized order rooms, reconnection snapshots (`order:tracking:snapshot`), and Haversine straight-line ETA estimation (`GET /api/orders/:id/tracking`).
+- **Secure Payment Webhook:** `POST /api/payments/webhook` with raw-body HMAC-SHA256 verification (`crypto.timingSafeEqual`), timestamp tolerance, replay protection, and atomic transactions.
+- **Database-Grounded Customer Support:** `POST /api/support/ask` retrieving real DB/Redis state, classifying delay reasons, and responding honestly via `rule_based_fallback`.
+- **Bonus Features & Simulator:** Batch delivery eligibility service, surge-aware priority weighting, rate limiting (allows 5s rider updates), and `npm run simulate:dispatch` simulator script (with 7 automated PostgreSQL correctness checks).
 
-## Planned Technology Stack
+> **Pending Verification:** Live PostgreSQL/PostGIS and Redis integration verification is pending (local `docker-compose.yml` is configured and ready to start). The dispatch performance simulator has not yet been executed against a live database, and the service has not yet been deployed to a hosting platform.
+
+## Technology Stack
 
 - **Runtime & Language:** Node.js, TypeScript
 - **HTTP Framework:** Express.js
