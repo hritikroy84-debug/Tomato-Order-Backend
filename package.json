@@ -4,7 +4,7 @@
   "description": "Tomato Live backend API for the AccioJob India AI Open Round 2 challenge",
   "main": "dist/server.js",
   "scripts": {
-    "build": "tsc",
+    "build": "prisma generate && tsc",
     "start": "node dist/server.js",
     "dev": "tsx watch src/server.ts",
     "test": "jest",

@@ -16,13 +16,13 @@ import {
 import { closeDispatchQueue } from './queues/dispatch.queue';
 import { closeSocketServer, initSocketServer } from './sockets/socket';
 
-const server = app.listen(env.port, () => {
+const server = app.listen(env.port, '0.0.0.0', () => {
   initSocketServer(server);
   startOfflineRiderMonitor();
   startOutboxPublisher();
   startDispatchWorker();
   console.log(
-    `Tomato Live backend listening on port ${env.port} (${env.nodeEnv})`,
+    `Tomato Live backend listening on 0.0.0.0:${env.port} (${env.nodeEnv})`,
   );
 });
 
